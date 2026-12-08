@@ -1,9 +1,10 @@
-import { Box, Heading, Text, VStack, Image } from "@chakra-ui/react";
-import React, { useEffect, useRef, useState } from "react";
+import { Box, Heading, Text, VStack, Image, Link } from "@chakra-ui/react";
+import React, { useEffect, useRef, useState, ReactNode } from "react";
 import {
   acceptedFileTypes,
   AlertTypes,
   getExtension,
+  isAllowedFileExtension,
   UploadListProp,
   validateFileContentMatchesExtension,
 } from "@datasets/shared";
@@ -39,7 +40,7 @@ export const UploadArea = ({
 }: Props) => {
   const fileInputRef: any = useRef(null);
   const [filesToUpload, setFilesToUpload] = useState<File[]>([]);
-  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [uploadErrors, setUploadErrors] = useState<ReactNode[]>([]);
   const [uploadSuccess, setUploadSuccess] = useState<
     (UploadListProp & { message: string })[]
   >([]);
@@ -83,11 +84,7 @@ export const UploadArea = ({
     event.preventDefault();
   };
 
-  const isValidFile = async (file: File) => {
-    const fileExtension = getExtension(file.name);
-    if (!fileExtension) {
-      return false;
-    }
+  const isValidFile = async (file: File, fileExtension: string) => {
     return await validateFileContentMatchesExtension(
       await file.bytes(),
       fileExtension
@@ -108,7 +105,24 @@ export const UploadArea = ({
         continue;
       }
 
-      const isValid = await isValidFile(file);
+      const fileExtension = getExtension(file.name);
+
+      if (
+        fileExtension === undefined ||
+        !isAllowedFileExtension(fileExtension)
+      ) {
+        setUploadErrors((prevErrors) => [
+          ...(prevErrors ?? []),
+          <>
+            {file.name} file could not be uploaded because it is an unsupported
+            file type. To view file types that are supported navigate to the{" "}
+            <Link href="/help">Get Help</Link> page.
+          </>,
+        ]);
+        continue;
+      }
+
+      const isValid = await isValidFile(file, fileExtension);
       if (!isValid) {
         setUploadErrors((prevErrors) => [
           ...(prevErrors ?? []),
@@ -189,10 +203,6 @@ export const UploadArea = ({
           <Text sx={sx.uploadedLabel}>
             Select a {multiple ? "file or files" : "file"} to upload
           </Text>
-          <Text sx={sx.hint}>
-            Accepted file types: PDF, JPG/JPEG, PNG, TIFF/TIF, DOC/DOCX,
-            PPT/PPTX, XLS
-          </Text>
         </div>
         {uploadErrors.length > 0 && (
           <Box>
@@ -208,7 +218,7 @@ export const UploadArea = ({
                   marginRight="0.5rem"
                   width="16px"
                 />
-                {error}
+                <span>{error}</span>
               </Text>
             ))}
           </Box>
@@ -293,10 +303,6 @@ const sx = {
     color: "error",
     fontSize: "14px",
     marginY: "0.25rem",
-  },
-  hint: {
-    fontSize: "14px",
-    color: "gray_dark",
   },
   uploadBox: {
     display: "flex",

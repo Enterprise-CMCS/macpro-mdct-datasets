@@ -26,6 +26,13 @@ export const HelpPage = () => {
             </Link>
           </Text>
         </HelpCard>
+        <HelpCard>
+          <Text sx={sx.bodyText}>
+            The application supports the following file types: BMP, TXT, CSV,
+            ODT, ODS, ODP, MSG, PPT/PPTX/POTX, RTF, TIFF/TIF, GIF, JPG/JPEG,
+            PNG, DOC/DOCM/DOCX, PDF, and XLS/XLTX/XLSX.
+          </Text>
+        </HelpCard>
       </Flex>
     </PageTemplate>
   );

@@ -11,6 +11,7 @@ import {
   Box,
   UnorderedList,
   ListItem,
+  Link,
 } from "@chakra-ui/react";
 import {
   AlertTypes,
@@ -355,6 +356,10 @@ export const Dashboard = () => {
                 helpdesk for support.
               </ListItem>
             </UnorderedList>
+            <Text>
+              To view the list of all accepted file types visit the{" "}
+              <Link href={"/help"}>Get Help</Link> page.
+            </Text>
           </Stack>
           <Button onClick={() => setUploadDrawerOpen(true)} maxWidth="156px">
             Upload File(s)
