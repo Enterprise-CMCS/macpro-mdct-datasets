@@ -134,6 +134,7 @@ export const queryUpload = async (fileId: string, state: string) => {
   const documentParams: QueryCommandInput = {
     TableName: uploadTableName,
     KeyConditionExpression: "#state = :state AND #fileId = :fileId",
+    FilterExpression: "uploadStatus <> :uploadStatus",
     ExpressionAttributeNames: {
       "#fileId": "fileId",
       "#state": "state",
@@ -141,6 +142,7 @@ export const queryUpload = async (fileId: string, state: string) => {
     ExpressionAttributeValues: {
       ":state": state,
       ":fileId": fileId,
+      ":uploadStatus": UploadStatus.DELETED,
     },
   };
 
