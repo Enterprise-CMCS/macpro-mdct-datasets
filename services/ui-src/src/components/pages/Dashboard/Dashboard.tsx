@@ -345,7 +345,8 @@ export const Dashboard = () => {
               Use this page to upload documents and data requested by CMS.
               Select the relevant dataset for each file before uploading.
             </Text>
-            <UnorderedList>
+            <Text fontWeight="bold">Understanding upload status:</Text>
+            <UnorderedList paddingLeft="spacer2">
               <ListItem>
                 If your file is in a "Processing/Uploading" status please
                 refresh the page to that the upload has successfully completed.

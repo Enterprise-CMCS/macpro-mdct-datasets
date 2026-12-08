@@ -13,7 +13,7 @@ export const HelpPage = () => {
         </Heading>
         <Text>
           Question or feedback? Please email us and we will respond as soon as
-          possible. You can also review our frequently asked questions below.
+          possible.
         </Text>
       </Box>
       <Flex flexDirection="column" gap="spacer4">
