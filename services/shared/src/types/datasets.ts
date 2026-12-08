@@ -60,4 +60,5 @@ export enum UploadStatus {
   PENDING = "pending", // Awaiting User Upload
   WORKING = "working", // Awaiting Virus Scan
   ERROR = "error",
+  DELETED = "deleted",
 }

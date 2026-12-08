@@ -1,3 +1,4 @@
+import { UploadStatus } from "@datasets/shared";
 import { handler } from "../../libs/handler-lib";
 import {
   parseFileDownloadParameters,
@@ -8,6 +9,7 @@ import {
   deleteUpload,
   queryStateUpload,
   queryUpload,
+  updateUploadStatus,
 } from "../../storage/uploads";
 import { canWriteState } from "../../utils/authorization";
 import { error } from "../../utils/constants";
@@ -29,8 +31,7 @@ export const deleteUploadHandler = handler(
       throw new Error("Unauthorized");
     }
     const document = results.Items[0];
-
-    await deleteUpload(fileId, state, document);
+    if (document) await updateUploadStatus(state, fileId, UploadStatus.DELETED);
     return ok();
   }
 );
