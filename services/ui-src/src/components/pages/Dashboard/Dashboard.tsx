@@ -11,6 +11,7 @@ import {
   Box,
   UnorderedList,
   ListItem,
+  Link,
 } from "@chakra-ui/react";
 import {
   AlertTypes,
@@ -344,7 +345,8 @@ export const Dashboard = () => {
               Use this page to upload documents and data requested by CMS.
               Select the relevant dataset for each file before uploading.
             </Text>
-            <UnorderedList>
+            <Text fontWeight="bold">Understanding upload status:</Text>
+            <UnorderedList paddingLeft="spacer2">
               <ListItem>
                 If your file is in a "Processing/Uploading" status please
                 refresh the page to that the upload has successfully completed.
@@ -355,6 +357,10 @@ export const Dashboard = () => {
                 helpdesk for support.
               </ListItem>
             </UnorderedList>
+            <Text>
+              To view the list of all accepted file types visit the{" "}
+              <Link href={"/help"}>Get Help</Link> page.
+            </Text>
           </Stack>
           <Button onClick={() => setUploadDrawerOpen(true)} maxWidth="156px">
             Upload File(s)

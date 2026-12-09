@@ -7,6 +7,7 @@ import {
   Aws,
   Duration,
 } from "aws-cdk-lib";
+import { acceptedFileTypes } from "../../services/shared/src/utils/constants.ts";
 
 interface CreateUploadsComponentsProps {
   scope: Construct;
@@ -141,32 +142,11 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       effect: iam.Effect.DENY,
       principals: [new iam.ArnPrincipal("*")],
       notResources: [
-        `${uploadsBucket.bucketArn}/*.bmp`,
-        `${uploadsBucket.bucketArn}/*.txt`,
-        `${uploadsBucket.bucketArn}/*.csv`,
-        `${uploadsBucket.bucketArn}/*.jar`,
-        `${uploadsBucket.bucketArn}/*.odt`,
-        `${uploadsBucket.bucketArn}/*.ods`,
-        `${uploadsBucket.bucketArn}/*.odp`,
-        `${uploadsBucket.bucketArn}/*.msg`,
-        `${uploadsBucket.bucketArn}/*.potx`,
-        `${uploadsBucket.bucketArn}/*.pptx`,
-        `${uploadsBucket.bucketArn}/*.ppt`,
-        `${uploadsBucket.bucketArn}/*.rtf`,
-        `${uploadsBucket.bucketArn}/*.tif`,
-        `${uploadsBucket.bucketArn}/*.gif`,
-        `${uploadsBucket.bucketArn}/*.jpeg`,
-        `${uploadsBucket.bucketArn}/*.png`,
-        `${uploadsBucket.bucketArn}/*.docm`,
-        `${uploadsBucket.bucketArn}/*.docx`,
-        `${uploadsBucket.bucketArn}/*.doc`,
-        `${uploadsBucket.bucketArn}/*.pdf`,
-        `${uploadsBucket.bucketArn}/*.jpg`,
-        `${uploadsBucket.bucketArn}/*.xlsx`,
+        ...acceptedFileTypes.map(
+          (fileType) => `${uploadsBucket.bucketArn}/*${fileType}`
+        ),
+        // Allow zip files because we generate them during export, but don't want to allow uploading zips
         `${uploadsBucket.bucketArn}/*.zip`,
-        `${uploadsBucket.bucketArn}/*.xltx`,
-        `${uploadsBucket.bucketArn}/*.xls`,
-        `${uploadsBucket.bucketArn}/*.xml`,
       ],
     })
   );

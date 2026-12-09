@@ -63,7 +63,10 @@ export const getExtension = (filename: string): string | undefined => {
   return filename.slice(lastDot).toLowerCase();
 };
 
-export const isAllowedFileExtension = (ext: string): boolean => {
+export const isAllowedFileExtension = (ext: string | undefined): boolean => {
+  if (!ext) {
+    return false;
+  }
   return acceptedFileTypes.includes(ext.toLowerCase());
 };
 
