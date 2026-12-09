@@ -107,10 +107,7 @@ export const UploadArea = ({
 
       const fileExtension = getExtension(file.name);
 
-      if (
-        fileExtension === undefined ||
-        !isAllowedFileExtension(fileExtension)
-      ) {
+      if (!isAllowedFileExtension(fileExtension)) {
         setUploadErrors((prevErrors) => [
           ...(prevErrors ?? []),
           <>
@@ -122,7 +119,7 @@ export const UploadArea = ({
         continue;
       }
 
-      const isValid = await isValidFile(file, fileExtension);
+      const isValid = await isValidFile(file, fileExtension!);
       if (!isValid) {
         setUploadErrors((prevErrors) => [
           ...(prevErrors ?? []),
