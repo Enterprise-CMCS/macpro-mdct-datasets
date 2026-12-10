@@ -199,7 +199,8 @@ describe("<Upload />", () => {
     });
     expect(
       screen.getByText(
-        "There is a problem with bar.epub. Try re-exporting the file from your system and uploading it again. If you still have trouble, contact the help desk."
+        "bar.epub file could not be uploaded because it is an unsupported file type. To view file types that are supported navigate to the",
+        { exact: false }
       )
     ).toBeInTheDocument();
   });

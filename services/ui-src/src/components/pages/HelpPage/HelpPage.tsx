@@ -13,7 +13,7 @@ export const HelpPage = () => {
         </Heading>
         <Text>
           Question or feedback? Please email us and we will respond as soon as
-          possible. You can also review our frequently asked questions below.
+          possible.
         </Text>
       </Box>
       <Flex flexDirection="column" gap="spacer4">
@@ -24,6 +24,13 @@ export const HelpPage = () => {
             <Link href={`mailto:${HELP_DESK_EMAIL_ADDRESS}`} target="_blank">
               {HELP_DESK_EMAIL_ADDRESS}
             </Link>
+          </Text>
+        </HelpCard>
+        <HelpCard>
+          <Text sx={sx.bodyText}>
+            The application supports the following file types: BMP, TXT, CSV,
+            ODT, ODS, ODP, MSG, PPT/PPTX/POTX, RTF, TIFF/TIF, GIF, JPG/JPEG,
+            PNG, DOC/DOCM/DOCX, PDF, and XLS/XLTX/XLSX.
           </Text>
         </HelpCard>
       </Flex>
