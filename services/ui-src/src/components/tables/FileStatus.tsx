@@ -7,6 +7,7 @@ const statusLabels: Record<UploadStatus, string> = {
   [UploadStatus.ERROR]: "Error",
   [UploadStatus.WORKING]: "Processing",
   [UploadStatus.PENDING]: "Uploading",
+  [UploadStatus.DELETED]: "Deleted",
 };
 
 export const getFileStatus = (file: UploadType) => {

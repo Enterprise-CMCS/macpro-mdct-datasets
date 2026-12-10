@@ -7,6 +7,7 @@ import {
   Aws,
   Duration,
 } from "aws-cdk-lib";
+import { acceptedFileTypes } from "../../services/shared/src/utils/constants.ts";
 
 interface CreateUploadsComponentsProps {
   scope: Construct;
@@ -62,9 +63,14 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
         S3MalwareProtectionPolicy: new iam.PolicyDocument({
           statements: [
             new iam.PolicyStatement({
-              sid: "AllowEventBridgeManagement",
+              sid: "AllowManagedRuleToSendS3EventsToGuardDuty",
               effect: iam.Effect.ALLOW,
-              actions: ["events:*"],
+              actions: [
+                "events:PutRule",
+                "events:DeleteRule",
+                "events:PutTargets",
+                "events:RemoveTargets",
+              ],
               resources: [
                 `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
               ],
@@ -76,18 +82,35 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
               },
             }),
             new iam.PolicyStatement({
+              sid: "AllowGuardDutyToMonitorEventBridgeManagedRule",
+              effect: iam.Effect.ALLOW,
+              actions: ["events:DescribeRule", "events:ListTargetsByRule"],
+              resources: [
+                `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
+              ],
+            }),
+            new iam.PolicyStatement({
               sid: "AllowS3Operations",
               effect: iam.Effect.ALLOW,
               actions: [
                 "s3:GetObject*",
                 "s3:PutObject*",
                 "s3:ListBucket",
+                "s3:GetBucketLocation",
                 "s3:*Notification",
                 "s3:*Tagging",
               ],
               resources: [
                 uploadsBucket.bucketArn,
                 `${uploadsBucket.bucketArn}/*`,
+              ],
+            }),
+            new iam.PolicyStatement({
+              sid: "AllowPutValidationObject",
+              effect: iam.Effect.ALLOW,
+              actions: ["s3:PutObject"],
+              resources: [
+                `${uploadsBucket.bucketArn}/malware-protection-resource-validation-object`,
               ],
             }),
           ],
@@ -119,32 +142,11 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       effect: iam.Effect.DENY,
       principals: [new iam.ArnPrincipal("*")],
       notResources: [
-        `${uploadsBucket.bucketArn}/*.bmp`,
-        `${uploadsBucket.bucketArn}/*.txt`,
-        `${uploadsBucket.bucketArn}/*.csv`,
-        `${uploadsBucket.bucketArn}/*.jar`,
-        `${uploadsBucket.bucketArn}/*.odt`,
-        `${uploadsBucket.bucketArn}/*.ods`,
-        `${uploadsBucket.bucketArn}/*.odp`,
-        `${uploadsBucket.bucketArn}/*.msg`,
-        `${uploadsBucket.bucketArn}/*.potx`,
-        `${uploadsBucket.bucketArn}/*.pptx`,
-        `${uploadsBucket.bucketArn}/*.ppt`,
-        `${uploadsBucket.bucketArn}/*.rtf`,
-        `${uploadsBucket.bucketArn}/*.tif`,
-        `${uploadsBucket.bucketArn}/*.gif`,
-        `${uploadsBucket.bucketArn}/*.jpeg`,
-        `${uploadsBucket.bucketArn}/*.png`,
-        `${uploadsBucket.bucketArn}/*.docm`,
-        `${uploadsBucket.bucketArn}/*.docx`,
-        `${uploadsBucket.bucketArn}/*.doc`,
-        `${uploadsBucket.bucketArn}/*.pdf`,
-        `${uploadsBucket.bucketArn}/*.jpg`,
-        `${uploadsBucket.bucketArn}/*.xlsx`,
+        ...acceptedFileTypes.map(
+          (fileType) => `${uploadsBucket.bucketArn}/*${fileType}`
+        ),
+        // Allow zip files because we generate them during export, but don't want to allow uploading zips
         `${uploadsBucket.bucketArn}/*.zip`,
-        `${uploadsBucket.bucketArn}/*.xltx`,
-        `${uploadsBucket.bucketArn}/*.xls`,
-        `${uploadsBucket.bucketArn}/*.xml`,
       ],
     })
   );
@@ -154,7 +156,7 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
     expiration: Duration.days(1),
   });
 
-  new guardduty.CfnMalwareProtectionPlan(
+  const malwareProtectionPlan = new guardduty.CfnMalwareProtectionPlan(
     scope,
     "DataSetMalwareProtectionPlan",
     {
@@ -165,12 +167,14 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       },
       protectedResource: {
         s3Bucket: {
-          bucketName: uploadsBucketName,
+          bucketName: uploadsBucket.bucketName,
         },
       },
       role: s3MalwareProtectionRole.roleArn,
     }
   );
+  malwareProtectionPlan.node.addDependency(uploadsBucket);
+  malwareProtectionPlan.node.addDependency(s3MalwareProtectionRole);
 
   return uploadsBucket;
 }

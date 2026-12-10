@@ -17,7 +17,13 @@ export const HelpCard = ({ icon, children }: Props) => {
       paddingBottom="spacer3 !important"
     >
       <Flex sx={sx.root}>
-        <Image src={iconMap[icon].image} alt={iconMap[icon].alt} sx={sx.icon} />
+        {icon && (
+          <Image
+            src={iconMap[icon].image}
+            alt={iconMap[icon].alt}
+            sx={sx.icon}
+          />
+        )}
         <Flex sx={sx.cardContentFlex}>{children}</Flex>
       </Flex>
     </Card>
@@ -25,7 +31,7 @@ export const HelpCard = ({ icon, children }: Props) => {
 };
 
 interface Props {
-  icon: keyof typeof iconMap;
+  icon?: keyof typeof iconMap;
   children: ReactNode;
 }
 

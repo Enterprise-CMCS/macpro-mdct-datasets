@@ -134,6 +134,7 @@ export const queryUpload = async (fileId: string, state: string) => {
   const documentParams: QueryCommandInput = {
     TableName: uploadTableName,
     KeyConditionExpression: "#state = :state AND #fileId = :fileId",
+    FilterExpression: "uploadStatus <> :uploadStatus",
     ExpressionAttributeNames: {
       "#fileId": "fileId",
       "#state": "state",
@@ -141,6 +142,7 @@ export const queryUpload = async (fileId: string, state: string) => {
     ExpressionAttributeValues: {
       ":state": state,
       ":fileId": fileId,
+      ":uploadStatus": UploadStatus.DELETED,
     },
   };
 
@@ -148,7 +150,15 @@ export const queryUpload = async (fileId: string, state: string) => {
 };
 
 export const queryViewUploads = async () => {
-  const pages = paginateScan({ client }, { TableName: uploadTableName });
+  //Since we soft delete uploads, we want to filter our any that has been "deleted"
+  const pages = paginateScan(
+    { client },
+    {
+      TableName: uploadTableName,
+      FilterExpression: "uploadStatus <> :uploadStatus",
+      ExpressionAttributeValues: { ":uploadStatus": UploadStatus.DELETED },
+    }
+  );
   const items: Record<string, any>[] = [];
   for await (const page of pages) {
     items.push(...(page.Items ?? []));
@@ -157,14 +167,17 @@ export const queryViewUploads = async () => {
 };
 
 export const queryStateUpload = async (state: string) => {
+  //Since we soft delete uploads, we want to filter our any that has been "deleted" for the state
   const params: QueryCommandInput = {
     TableName: uploadTableName,
     KeyConditionExpression: "#state = :state",
+    FilterExpression: "uploadStatus <> :uploadStatus",
     ExpressionAttributeNames: {
       "#state": "state",
     },
     ExpressionAttributeValues: {
       ":state": state,
+      ":uploadStatus": UploadStatus.DELETED,
     },
   };
 
