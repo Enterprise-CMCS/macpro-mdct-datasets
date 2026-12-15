@@ -6364,7 +6364,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:4.1.12"
     aws-jwt-verify: "npm:^5.2.1"
     aws-sdk-client-mock: "npm:~4.1.0"
-    dompurify: "npm:^3.4.11"
+    dompurify: "npm:^3.4.16"
     jsdom: "npm:^26.0.0"
     jszip: "npm:3.10.1"
     jwt-decode: "npm:3.1.2"
@@ -7226,15 +7226,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:^3.4.11":
-  version: 3.4.11
-  resolution: "dompurify@npm:3.4.11"
+"dompurify@npm:^3.4.16":
+  version: 3.5.1
+  resolution: "dompurify@npm:3.5.1"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10c0/31439481c7e8fc3805d40c376936fd66936620fb1b1a31a2ec097f6165412c37f2d868e082c9ceba62bb37661c1ea132a5db4d5213434317e30df68d4aca9cc9
+  checksum: 10c0/5c61504ed2f7ecb45b5f095926dcc0df1fd1115874269707b7c1adf72a12d30a94b6a8a3d5696822b7e0aa8e85e1da1322b0d86d1f7f7050ad486403cd5a1d81
   languageName: node
   linkType: hard
 
@@ -9886,19 +9886,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router@npm:^7.18.2":
-  version: 7.18.2
-  resolution: "react-router@npm:7.18.2"
+"react-router@npm:^7.18.5":
+  version: 7.18.7
+  resolution: "react-router@npm:7.18.7"
   dependencies:
     cookie: "npm:^1.0.1"
     set-cookie-parser: "npm:^2.6.0"
   peerDependencies:
+    "@types/react": ">=18"
     react: ">=18"
     react-dom: ">=18"
   peerDependenciesMeta:
+    "@types/react":
+      optional: true
     react-dom:
       optional: true
-  checksum: 10c0/513b04adf020fcf95124557418e003d16b175765045332858d5817b045e49dfe33b529c4871c57b0cddf24fa5432589ffc45d1a9a5b398b069f02adb755fab15
+  checksum: 10c0/6c7010ae75e15d55c663921f7e7083ec2bbb4859d70158f11e24f28f97132317abf9aaa4a2545b34da35623ee26a67f0367016c1d10a9c261f5c7ae518e352d0
   languageName: node
   linkType: hard
 
@@ -10893,7 +10896,7 @@ __metadata:
     core-js: "npm:^3.41.0"
     date-fns: "npm:^4.1.0"
     date-fns-tz: "npm:^3.2.0"
-    dompurify: "npm:^3.4.11"
+    dompurify: "npm:^3.4.16"
     file-saver: "npm:2.0.5"
     framer-motion: "npm:^11"
     html-react-parser: "npm:^3.0.16"
@@ -10905,7 +10908,7 @@ __metadata:
     react-error-boundary: "npm:^3.1.4"
     react-helmet: "npm:^6.1.0"
     react-icons: "npm:^4.12.0"
-    react-router: "npm:^7.18.2"
+    react-router: "npm:^7.18.5"
     sass: "npm:^1.77.2"
     typescript: "npm:^5.9.3"
     vite: "npm:^8.3.5"
@@ -10944,10 +10947,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^7.30.1":
-  version: 7.30.1
-  resolution: "undici@npm:7.30.1"
-  checksum: 10c0/c838089b010e8e28a9a5358d4bf4621e0c8d7bb70058b23e819667349c4c0b6791a7c8bc9bbe94ff0923db132faae0d9d9592b9743eda4f2b49466fa57482213
+"undici@npm:^7.30.5":
+  version: 7.30.5
+  resolution: "undici@npm:7.30.5"
+  checksum: 10c0/3000e8484da4425ebd5bdef83f9af3c6a0aef8e42186ffb61adaae4cb64040a3806c838c8d36f320e65d825865c0d33d150778265f451f5000a729481787662c
   languageName: node
   linkType: hard
 
