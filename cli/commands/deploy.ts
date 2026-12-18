@@ -31,10 +31,12 @@ export const deploy = {
       throw new Error("PROJECT environment variable is required but not set");
     }
 
-    // const project = process.env.PROJECT!;
+    const project = process.env.PROJECT;
 
-    // TODO: Revert to check for ${project}-prerequisites after datasets account migration (${project}-prerequisites)
-    if (await stackExists(`rhtp-prerequisites`)) {
+    if (
+      (await stackExists("rhtp-prerequisites")) ||
+      (await stackExists(`${project}-prerequisites`))
+    ) {
       await runCommand("Clean .cdk", ["rm", "-rf", ".cdk"], ".");
       await runCommand(
         "CDK deploy",
