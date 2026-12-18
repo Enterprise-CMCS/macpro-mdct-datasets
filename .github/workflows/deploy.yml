@@ -52,8 +52,6 @@ jobs:
         run: ./run deploy --stage $branch_name
         env:
           PROJECT: ${{ vars.APP_NAME_LOWER }}
-          USER_POOL_DOMAIN_PREFIX: ${{ vars.APP_NAME_LOWER }}-${{ env.branch_name }}-new-login-user-pool-client
-
       - id: endpoint
         run: |
           APPLICATION_ENDPOINT=$(./scripts/output.ts ${{ env.PROJECT }}-$branch_name CloudFrontUrl)
