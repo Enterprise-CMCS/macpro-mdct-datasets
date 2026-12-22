@@ -1,93 +1,104 @@
-import { initAuthManager, updateTimeout, getExpiration } from "utils";
-import { refreshCredentials } from "./authLifecycle";
+import { fetchAuthSession, signOut } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
-import { sub } from "date-fns";
+import { IDLE_WINDOW, PROMPT_AT } from "../../constants";
 
-describe("utils/auth", () => {
-  describe("Test AuthManager Init", () => {
-    test("Initializing when past expiration will require a new login", async () => {
-      // Set an initial time, because test runs too fast to have different timestamps
-      const expired = sub(Date.now(), {
-        days: 5,
-      }).toDateString();
-      localStorage.setItem("mdctdatasets_session_exp", expired);
+vi.mock("aws-amplify/utils", () => ({
+  Hub: { listen: vi.fn() },
+}));
 
-      initAuthManager();
-      const clearedTime = localStorage.getItem("mdctdatasets_session_exp");
-      expect(clearedTime).toEqual(null);
-    });
+let initAuthManager: typeof import("./authLifecycle").initAuthManager;
+let updateTimeout: typeof import("./authLifecycle").updateTimeout;
+let getExpiration: typeof import("./authLifecycle").getExpiration;
+let refreshCredentials: typeof import("./authLifecycle").refreshCredentials;
+
+const storageKey = "mdctdatasets_session_exp";
+const token = { payload: {}, toString: () => "token" };
+const session = { tokens: { idToken: token, accessToken: token } };
+
+describe("auth lifecycle", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    localStorage.clear();
+    vi.clearAllMocks();
+    vi.mocked(Hub.listen).mockReset();
+    vi.mocked(fetchAuthSession).mockResolvedValue(session);
+    vi.mocked(signOut).mockResolvedValue();
+    vi.resetModules();
+    ({ initAuthManager, updateTimeout, getExpiration, refreshCredentials } =
+      await import("./authLifecycle.js"));
   });
 
-  describe("Test AuthManager", () => {
-    beforeEach(() => {
-      // Auth manager has a debounce that runs for 2s every time it updates
-      vi.useFakeTimers();
-      initAuthManager();
-      vi.runAllTimers();
-    });
-
-    test("updateTimeout", () => {
-      const currentTime = Date.now();
-      updateTimeout();
-      vi.runAllTimers(); // Dodge 2 second debounce, get the updated timestamp
-
-      const savedTime = localStorage.getItem("mdctdatasets_session_exp");
-      expect(new Date(savedTime!).valueOf()).toBeGreaterThanOrEqual(
-        new Date(currentTime).valueOf()
-      );
-    });
-
-    test("getExpiration and refreshCredentials", async () => {
-      // Set an initial time, because vi runs too fast to have different timestamps
-      const initialExpiration = sub(Date.now(), { seconds: 5 }).toString();
-      localStorage.setItem("mdctdatasets_session_exp", initialExpiration);
-      await refreshCredentials();
-      vi.runAllTimers(); // Dodge 2 second debounce, get the updated timestamp
-
-      // Check that the new timestamp is updated
-      const storedExpiration = getExpiration();
-      expect(storedExpiration).not.toEqual(initialExpiration);
-      expect(new Date(storedExpiration!).valueOf()).toBeGreaterThan(
-        new Date(initialExpiration).valueOf()
-      );
-    });
-    test("getExpiration returns an empty string if nothing is set", async () => {
-      localStorage.removeItem("mdctdatasets_session_exp");
-
-      const storedExpiration = getExpiration();
-      expect(storedExpiration).toEqual("");
-    });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    localStorage.clear();
   });
 
-  describe("Test AuthManager Hub Integration", () => {
-    let spy = vi.spyOn(localStorage.__proto__, "setItem");
+  test("initialization signs out an expired session and registers only one listener", () => {
+    localStorage.setItem(storageKey, new Date(Date.now() - 1000).toISOString());
+    initAuthManager();
+    initAuthManager();
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(storageKey)).toBeNull();
+    expect(Hub.listen).toHaveBeenCalledTimes(1);
+  });
 
-    afterEach(() => {
-      spy.mockClear();
-    });
-    test("Listens for auth events", () => {
-      Hub.listen = vi
-        .fn()
-        .mockImplementation((channel: string, callback: any) => {
-          callback({ payload: { event: "signIn" } });
-        });
-      initAuthManager();
-      expect(localStorage.setItem).toHaveBeenCalled();
-    });
+  test("activity immediately extends the existing deadline but cannot revive an expired session", () => {
+    initAuthManager();
+    vi.advanceTimersByTime(1000);
+    updateTimeout();
+    expect(new Date(getExpiration()).getTime()).toBe(Date.now() + IDLE_WINDOW);
+    const expiration = getExpiration();
+    vi.advanceTimersByTime(IDLE_WINDOW);
+    updateTimeout();
+    expect(getExpiration()).toBe(expiration);
+  });
 
-    test("Ignore unrelated auth events", () => {
-      const currentTime = Date.now();
-      Hub.listen = vi
-        .fn()
-        .mockImplementation((channel: string, callback: any) => {
-          callback({ payload: { event: "nonExistantEvent" } });
-        });
-      initAuthManager();
-      const savedTime = localStorage.getItem("mdctdatasets_session_exp");
-      expect(new Date(savedTime!).valueOf()).toBeGreaterThanOrEqual(
-        new Date(currentTime).valueOf()
-      );
-      expect(localStorage.setItem).not.toHaveBeenCalled();
+  test("successful credential refresh extends the deadline", async () => {
+    initAuthManager();
+    const expiration = getExpiration();
+    vi.advanceTimersByTime(PROMPT_AT);
+    await refreshCredentials();
+    expect(fetchAuthSession).toHaveBeenCalledWith({ forceRefresh: true });
+    expect(new Date(getExpiration()).getTime()).toBe(Date.now() + IDLE_WINDOW);
+    expect(getExpiration()).not.toBe(expiration);
+  });
+
+  test("failed, tokenless, or late refreshes do not extend the deadline", async () => {
+    initAuthManager();
+    const expiration = getExpiration();
+    vi.advanceTimersByTime(PROMPT_AT);
+    vi.mocked(fetchAuthSession).mockRejectedValueOnce(new Error("Offline"));
+    await expect(refreshCredentials()).rejects.toThrow("Offline");
+    vi.mocked(fetchAuthSession).mockResolvedValueOnce({});
+    await expect(refreshCredentials()).rejects.toThrow("Missing tokens");
+    vi.mocked(fetchAuthSession).mockImplementationOnce(async () => {
+      vi.advanceTimersByTime(IDLE_WINDOW - PROMPT_AT);
+      return session;
     });
+    await expect(refreshCredentials()).rejects.toThrow("Session has expired");
+    expect(getExpiration()).toBe(expiration);
+  });
+
+  test("sign-out clears the deadline and sign-in creates a new one", () => {
+    initAuthManager();
+    const listener = vi.mocked(Hub.listen).mock.calls[0][1];
+    listener({
+      channel: "auth",
+      source: "Auth",
+      payload: { event: "signedOut" },
+      patternInfo: [],
+    });
+    expect(getExpiration()).toBe("");
+    updateTimeout();
+    expect(getExpiration()).toBe("");
+    listener({
+      channel: "auth",
+      source: "Auth",
+      payload: { event: "signedIn" },
+      patternInfo: [],
+    });
+    expect(new Date(getExpiration()).getTime()).toBe(Date.now() + IDLE_WINDOW);
   });
 });
