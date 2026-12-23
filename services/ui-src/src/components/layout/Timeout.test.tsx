@@ -119,11 +119,11 @@ describe("Timeout Modal", () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("uses autosave activity to postpone the prompt beyond the original deadline", async () => {
+  it("uses api activity to postpone the prompt beyond the original deadline", async () => {
     for (let save = 0; save < 3; save++) {
       await act(async () => {
         vi.advanceTimersByTime(PROMPT_AT / 2);
-        await apiLib.put("/autosave", {});
+        await apiLib.get("/datasets", {});
         vi.advanceTimersByTime(500);
       });
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
