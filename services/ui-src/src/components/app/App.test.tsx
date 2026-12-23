@@ -11,6 +11,11 @@ import { testA11yAct } from "utils/testing/commonTests";
 import { getFilesByState } from "utils/api/requestMethods/uploads";
 import { mockFileData } from "utils/testing/mockDatasets";
 
+vi.mock("utils", async (importOriginal) => ({
+  ...(await importOriginal()),
+  updateTimeout: vi.fn(),
+}));
+
 vi.mock("utils/api/requestMethods/datasets", () => ({
   getDatasets: vi.fn().mockResolvedValue([]),
 }));

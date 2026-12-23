@@ -12,7 +12,7 @@ import {
   signOut,
 } from "aws-amplify/auth";
 import config from "config";
-import { initAuthManager, updateTimeout, getExpiration, useStore } from "utils";
+import { updateTimeout, getExpiration, useStore } from "utils";
 import { PRODUCTION_HOST_DOMAIN } from "../../constants";
 import { User, UserContextShape } from "types/users";
 import { UserRoles } from "@datasets/shared";
@@ -51,9 +51,6 @@ export const UserProvider = ({ children }: Props) => {
 
   // state management
   const { user, showLocalLogins, setUser, setShowLocalLogins } = useStore();
-
-  // initialize the authentication manager that oversees timeouts
-  initAuthManager();
 
   const logout = async () => {
     try {
